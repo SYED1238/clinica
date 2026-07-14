@@ -29,10 +29,10 @@ export function Header() {
 
   return (
     <header
-      className={`fixed z-50 transition-all duration-500 ease-out ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
         scrolled
-          ? "top-4 left-4 right-4 md:left-8 md:right-8 mx-auto max-w-7xl bg-white/70 backdrop-blur-xl border border-white/25 shadow-[0_20px_40px_rgba(15,23,42,0.08)] rounded-full h-16 px-4 md:px-8"
-          : "top-0 left-0 right-0 bg-transparent h-20 px-4 md:px-8 border-b border-transparent"
+          ? "bg-white/75 backdrop-blur-xl border-b border-border/50 shadow-[0_10px_30px_rgba(15,23,42,0.04)] h-16 px-4 md:px-8"
+          : "bg-transparent h-20 px-4 md:px-8 border-b border-transparent"
       }`}
     >
       <div className="w-full h-full flex items-center justify-between">
@@ -130,8 +130,8 @@ export function Header() {
 
       {/* Mobile Navigation */}
       <div
-        className={`lg:hidden fixed inset-x-4 top-[84px] bottom-4 bg-white/95 backdrop-blur-md rounded-2xl border border-border/80 shadow-2xl z-50 transition-all duration-500 overflow-y-auto ${
-          mobileOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-4 invisible pointer-events-none"
+        className={`lg:hidden fixed inset-x-0 top-16 bottom-0 bg-white/95 backdrop-blur-md border-t border-border/50 z-50 transition-all duration-300 overflow-y-auto ${
+          mobileOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
         }`}
       >
         <nav className="p-6 space-y-2" aria-label="Mobile navigation">
