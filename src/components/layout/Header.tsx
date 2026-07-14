@@ -31,7 +31,7 @@ export function Header() {
     <header
       className={`fixed z-50 transition-all duration-500 ease-out ${
         scrolled
-          ? "top-4 left-4 right-4 md:left-8 md:right-8 mx-auto max-w-7xl bg-white/70 backdrop-blur-xl border border-white/25 shadow-[0_20px_40px_rgba(15,23,42,0.08)] rounded-2xl h-16 px-4 md:px-8"
+          ? "top-4 left-4 right-4 md:left-8 md:right-8 mx-auto max-w-7xl bg-white/70 backdrop-blur-xl border border-white/25 shadow-[0_20px_40px_rgba(15,23,42,0.08)] rounded-full h-16 px-4 md:px-8"
           : "top-0 left-0 right-0 bg-transparent h-20 px-4 md:px-8 border-b border-transparent"
       }`}
     >
@@ -42,7 +42,7 @@ export function Header() {
           className="flex items-center gap-2.5 group"
           aria-label={`${CLINIC_NAME} - Home`}
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <path d="M12 4v16M4 12h16" />
             </svg>
@@ -63,7 +63,7 @@ export function Header() {
             >
               <Link
                 href={item.href}
-                className="relative px-4 py-2 text-xs font-bold text-muted hover:text-foreground transition-all rounded-xl hover:bg-muted-light/80 inline-flex items-center gap-1.5"
+                className="relative px-4 py-2 text-xs font-bold text-muted hover:text-foreground transition-all rounded-full hover:bg-muted-light/80 inline-flex items-center gap-1.5"
               >
                 {item.label}
                 {item.children && (
@@ -98,7 +98,7 @@ export function Header() {
         <div className="flex items-center gap-3">
           <a
             href={`tel:${CONTACT.emergency}`}
-            className="hidden md:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-emergency bg-emergency-light/60 hover:bg-emergency hover:text-white rounded-xl transition-all shadow-[0_4px_12px_rgba(239,68,68,0.12)] hover:scale-105 active:scale-95 duration-300"
+            className="hidden md:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-emergency bg-emergency-light/60 hover:bg-emergency hover:text-white rounded-full transition-all shadow-[0_4px_12px_rgba(239,68,68,0.12)] hover:scale-105 active:scale-95 duration-300"
             aria-label="Emergency call"
           >
             <span className="w-2 h-2 rounded-full bg-emergency animate-pulse" />
@@ -107,7 +107,7 @@ export function Header() {
           <Button
             href="/appointment"
             size="sm"
-            className="hidden sm:inline-flex rounded-xl font-bold text-xs px-5 py-2.5 shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300"
+            className="hidden sm:inline-flex rounded-full font-bold text-xs px-5 py-2.5 shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300"
           >
             Book Appointment
           </Button>
@@ -115,7 +115,7 @@ export function Header() {
           {/* Mobile Hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-muted-light/60 hover:bg-muted-light transition-colors"
+            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-muted-light/60 hover:bg-muted-light transition-colors"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -140,7 +140,7 @@ export function Header() {
               <Link
                 href={item.href}
                 onClick={() => !item.children && setMobileOpen(false)}
-                className="flex items-center justify-between px-3 py-3 text-sm font-bold text-foreground hover:bg-muted-light rounded-xl transition-colors"
+                className="flex items-center justify-between px-3 py-3 text-sm font-bold text-foreground hover:bg-muted-light rounded-full transition-colors"
               >
                 {item.label}
                 {item.children && (
@@ -166,13 +166,13 @@ export function Header() {
             </div>
           ))}
           <div className="pt-6 space-y-3">
-            <Button href="/appointment" size="lg" className="w-full rounded-xl">
+            <Button href="/appointment" size="lg" className="w-full rounded-full">
               Book Appointment
             </Button>
             <Button
               variant="emergency"
               size="lg"
-              className="w-full rounded-xl"
+              className="w-full rounded-full"
               href={`tel:${CONTACT.emergency}`}
             >
               🚨 Emergency Call
