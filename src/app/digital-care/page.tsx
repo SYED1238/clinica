@@ -207,6 +207,10 @@ function AIMessage({ msg, delay }: { msg: { from: string; text: string }; delay:
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function DigitalCarePlatformPage() {
+  const [patientView, setPatientView] = useState<"dashboard" | "guide">("dashboard");
+  const [doctorView, setDoctorView] = useState<"dashboard" | "guide">("dashboard");
+  const [clinicView, setClinicView] = useState<"dashboard" | "guide">("dashboard");
+
   return (
     <>
       <style jsx global>{`
@@ -454,13 +458,71 @@ export default function DigitalCarePlatformPage() {
                 subtitle="A concept preview of how your complete digital health hub looks and feels — everything you need in one elegant workspace."
               />
             </Reveal>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {patientCards.map((card, i) => (
-                <Reveal key={card.title} delay={i * 0.04}>
-                  <DashboardCard {...card} />
-                </Reveal>
-              ))}
+
+            {/* Mode Switcher */}
+            <div className="flex justify-center gap-2 mb-8">
+              <button
+                onClick={() => setPatientView("dashboard")}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  patientView === "dashboard"
+                    ? "bg-primary text-white shadow"
+                    : "bg-muted-light text-muted hover:text-foreground"
+                }`}
+              >
+                💻 Dashboard Preview
+              </button>
+              <button
+                onClick={() => setPatientView("guide")}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  patientView === "guide"
+                    ? "bg-primary text-white shadow"
+                    : "bg-muted-light text-muted hover:text-foreground"
+                }`}
+              >
+                📖 View Portal Guide
+              </button>
             </div>
+
+            {patientView === "dashboard" ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {patientCards.map((card, i) => (
+                  <Reveal key={card.title} delay={i * 0.04}>
+                    <DashboardCard {...card} />
+                  </Reveal>
+                ))}
+              </div>
+            ) : (
+              <Reveal>
+                <div className="bg-white rounded-3xl border border-border p-6 sm:p-8 shadow-sm grid md:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <h3 className="font-heading font-bold text-foreground text-base">📖 Patient Portal User Guide</h3>
+                    <p className="text-xs text-muted leading-relaxed">
+                      The Patient Portal serves as your personal health control center. It consolidates all clinical and scheduling tasks into a single paperless dashboard.
+                    </p>
+                    <ul className="space-y-2.5 text-xs text-muted">
+                      <li className="flex items-start gap-2">
+                        <span className="text-primary font-bold">1.</span>
+                        <span>**Upcoming Appointments**: Check date/time, doctor profiles, and launch secure teleconsultation links.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-primary font-bold">2.</span>
+                        <span>**Health Reports**: Download fully signed PDF laboratory results, prescription sheets, and vaccination logs.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-primary font-bold">3.</span>
+                        <span>**Medicine Tracker**: Log active prescriptions and receive push alerts at scheduled intervals.</span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="bg-primary-light/35 rounded-2xl border border-primary/5 p-5 space-y-3 flex flex-col justify-center text-xs">
+                    <div className="font-bold text-primary uppercase tracking-wider text-[10px]">Triage Assistance</div>
+                    <p className="text-muted leading-relaxed">
+                      If you have questions about your blood test report or need to recall dosage schedules, launch the **AI Core assistant** in the bottom-right corner. It parses your medical files to give instant, simple summaries.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            )}
           </div>
         </section>
 
@@ -475,17 +537,75 @@ export default function DigitalCarePlatformPage() {
                 light
               />
             </Reveal>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {doctorCards.map((card, i) => (
-                <Reveal key={card.title} delay={i * 0.06}>
-                  <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 hover:bg-white/15 transition-all duration-300 hover:-translate-y-0.5">
-                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl mb-3">{card.icon}</div>
-                    <div className="font-bold text-white mb-1 text-sm">{card.title}</div>
-                    <div className="text-xs text-white/65 leading-relaxed">{card.detail}</div>
-                  </div>
-                </Reveal>
-              ))}
+
+            {/* Mode Switcher */}
+            <div className="flex justify-center gap-2 mb-8">
+              <button
+                onClick={() => setDoctorView("dashboard")}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  doctorView === "dashboard"
+                    ? "bg-white text-primary shadow"
+                    : "bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                💻 Dashboard Preview
+              </button>
+              <button
+                onClick={() => setDoctorView("guide")}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  doctorView === "guide"
+                    ? "bg-white text-primary shadow"
+                    : "bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                📖 View Portal Guide
+              </button>
             </div>
+
+            {doctorView === "dashboard" ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {doctorCards.map((card, i) => (
+                  <Reveal key={card.title} delay={i * 0.06}>
+                    <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 hover:bg-white/15 transition-all duration-300 hover:-translate-y-0.5">
+                      <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl mb-3">{card.icon}</div>
+                      <div className="font-bold text-white mb-1 text-sm">{card.title}</div>
+                      <div className="text-xs text-white/65 leading-relaxed">{card.detail}</div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            ) : (
+              <Reveal>
+                <div className="bg-white/10 backdrop-blur-md rounded-3xl border border-white/10 p-6 sm:p-8 shadow-sm grid md:grid-cols-2 gap-8 text-white">
+                  <div className="space-y-4">
+                    <h3 className="font-heading font-bold text-white text-base">📖 Clinician Workflow Guide</h3>
+                    <p className="text-xs text-white/70 leading-relaxed">
+                      The Doctor Dashboard is optimized for fast, accurate electronic health record (EHR) management during patient visits.
+                    </p>
+                    <ul className="space-y-2.5 text-xs text-white/70">
+                      <li className="flex items-start gap-2">
+                        <span className="text-secondary font-bold">1.</span>
+                        <span>**Daily Queue Manager**: View scheduled check-ins, medical intake charts, and patient vitals at a glance.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-secondary font-bold">2.</span>
+                        <span>**Fast Prescribing**: Select from institutional drug formulations, click dosages, and authorize signed digital Rx.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-secondary font-bold">3.</span>
+                        <span>**EHR Logs**: Record consultation summaries, request laboratory diagnostics, and add follow-up timelines.</span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="bg-white/5 rounded-2xl border border-white/5 p-5 space-y-3 flex flex-col justify-center text-xs">
+                    <div className="font-bold text-secondary uppercase tracking-wider text-[10px]">Speech Diagnostics</div>
+                    <p className="text-white/70 leading-relaxed">
+                      Doctors can use the speech-to-text integration during patient consultation to write EHR notes hands-free, keeping patient interaction primary and minimizing paperwork.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            )}
           </div>
         </section>
 
@@ -499,17 +619,75 @@ export default function DigitalCarePlatformPage() {
                 subtitle="From front desk operations to detailed analytics, the platform empowers every member of your administrative team to work faster and smarter."
               />
             </Reveal>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-              {clinicCards.map((card, i) => (
-                <Reveal key={card.title} delay={i * 0.05}>
-                  <div className="rounded-2xl border border-border/60 bg-white p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 text-center group">
-                    <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{card.icon}</div>
-                    <div className="font-bold text-foreground text-sm mb-1">{card.title}</div>
-                    <div className="text-[11px] text-muted">{card.detail}</div>
-                  </div>
-                </Reveal>
-              ))}
+
+            {/* Mode Switcher */}
+            <div className="flex justify-center gap-2 mb-8">
+              <button
+                onClick={() => setClinicView("dashboard")}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  clinicView === "dashboard"
+                    ? "bg-primary text-white shadow"
+                    : "bg-muted-light text-muted hover:text-foreground"
+                }`}
+              >
+                💻 Dashboard Preview
+              </button>
+              <button
+                onClick={() => setClinicView("guide")}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  clinicView === "guide"
+                    ? "bg-primary text-white shadow"
+                    : "bg-muted-light text-muted hover:text-foreground"
+                }`}
+              >
+                📖 View Portal Guide
+              </button>
             </div>
+
+            {clinicView === "dashboard" ? (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                {clinicCards.map((card, i) => (
+                  <Reveal key={card.title} delay={i * 0.05}>
+                    <div className="rounded-2xl border border-border/60 bg-white p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 text-center group">
+                      <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{card.icon}</div>
+                      <div className="font-bold text-foreground text-sm mb-1">{card.title}</div>
+                      <div className="text-[11px] text-muted">{card.detail}</div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            ) : (
+              <Reveal>
+                <div className="bg-white rounded-3xl border border-border p-6 sm:p-8 shadow-sm grid md:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <h3 className="font-heading font-bold text-foreground text-base">📖 Reception & Operations Guide</h3>
+                    <p className="text-xs text-muted leading-relaxed">
+                      The Clinic Management Portal handles scheduling, billing, invoicing, and facility analytics to keep operations running smoothly.
+                    </p>
+                    <ul className="space-y-2.5 text-xs text-muted">
+                      <li className="flex items-start gap-2">
+                        <span className="text-violet-600 font-bold">1.</span>
+                        <span>**Front Desk Reception**: Check in patients, verify insurance eligibility, and allocate open slots to specialists.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-violet-600 font-bold">2.</span>
+                        <span>**GST Billing Engine**: Generate automated cashless invoices and export PDF statements.</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="text-violet-600 font-bold">3.</span>
+                        <span>**Staff Calendars**: Plan doctor shifts, track leave statuses, and adjust clinic operating rosters.</span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="bg-violet-50/50 rounded-2xl border border-purple-100 p-5 space-y-3 flex flex-col justify-center text-xs">
+                    <div className="font-bold text-violet-700 uppercase tracking-wider text-[10px]">Admin Analytics</div>
+                    <p className="text-muted leading-relaxed">
+                      Administrators can export monthly financial worksheets and monitor occupancy trends to track performance and adjust staff levels accordingly.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            )}
           </div>
         </section>
 
