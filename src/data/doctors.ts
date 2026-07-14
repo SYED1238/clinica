@@ -30,6 +30,7 @@ export const doctors: Doctor[] = [
     ],
     about:
       "Dr. Aisha Sharma is a highly experienced internist with expertise in managing complex multi-system disorders, diabetes, and preventive health. She is known for her patient-first approach and thorough diagnostic methods.",
+    image: "/images/doctors/dr-aisha-sharma.png",
   },
   {
     id: "dr-2",
@@ -44,6 +45,7 @@ export const doctors: Doctor[] = [
     awards: ["Best Dental Surgeon 2021"],
     about:
       "Dr. Rajesh Menon specializes in smile design, dental implants, and full-mouth rehabilitation. His gentle approach makes even the most anxious patients feel comfortable.",
+    image: "/images/doctors/dr-rajesh-menon.png",
   },
   {
     id: "dr-3",
@@ -61,6 +63,7 @@ export const doctors: Doctor[] = [
     ],
     about:
       "Dr. Priya Nair is one of the region's most sought-after orthopedic surgeons, having performed over 3,000 joint replacements with a 99.2% success rate.",
+    image: "/images/doctors/dr-priya-nair.png",
   },
   {
     id: "dr-4",
@@ -75,6 +78,7 @@ export const doctors: Doctor[] = [
     awards: ["Best Pediatrician – City Health Awards 2022"],
     about:
       "Dr. Vikram Patel is a compassionate pediatrician who believes in building a long-term relationship with families. He specializes in newborn care, childhood infections, and growth disorders.",
+    image: "/images/doctors/dr-vikram-patel.png",
   },
   {
     id: "dr-5",
@@ -92,6 +96,7 @@ export const doctors: Doctor[] = [
     ],
     about:
       "Dr. Sneha Reddy provides comprehensive women's healthcare from adolescence through menopause, with special expertise in high-risk pregnancies and fertility treatments.",
+    image: "/images/doctors/dr-sneha-reddy.png",
   },
   {
     id: "dr-6",
@@ -109,34 +114,37 @@ export const doctors: Doctor[] = [
     ],
     about:
       "Dr. Arjun Kapoor has performed over 5,000 coronary interventions and is a pioneer in minimally invasive cardiac procedures. He leads the cardiac catheterization lab at Clinica.",
+    image: "/images/doctors/dr-arjun-kapoor.png",
   },
   {
     id: "dr-7",
-    name: "Dr. Meera Iyer",
-    slug: "dr-meera-iyer",
-    qualification: "MBBS, MD (Dermatology), DDV",
+    name: "Dr. Sarah Jenkins",
+    slug: "dr-sarah-jenkins",
+    qualification: "MD (Dermatology), Board Certified Dermatologist",
     specialization: "Clinical & Cosmetic Dermatology",
     department: "Dermatology",
     experience: 10,
-    languages: ["English", "Hindi", "Tamil"],
+    languages: ["English", "Spanish"],
     availability: "Mon – Fri, 11 AM – 7 PM",
     awards: ["Young Dermatologist Award 2023"],
     about:
-      "Dr. Meera Iyer combines cutting-edge dermatological science with aesthetic medicine. She specializes in acne management, pigmentation disorders, and advanced skin rejuvenation treatments.",
+      "Dr. Sarah Jenkins combines cutting-edge dermatological science with aesthetic medicine. She specializes in acne management, pigmentation disorders, and advanced skin rejuvenation treatments.",
+    image: "/images/doctors/dr-sarah-jenkins.jpg",
   },
   {
     id: "dr-8",
-    name: "Dr. Sanjay Verma",
-    slug: "dr-sanjay-verma",
-    qualification: "MBBS, MS (ENT), Fellowship in Cochlear Implants",
+    name: "Dr. David Carter",
+    slug: "dr-david-carter",
+    qualification: "MD, FACS (Otolaryngology), Fellowship in Cochlear Implants",
     specialization: "ENT & Cochlear Implant Surgery",
     department: "ENT",
     experience: 15,
-    languages: ["English", "Hindi", "Marathi"],
+    languages: ["English"],
     availability: "Tue – Sat, 9 AM – 5 PM",
     awards: ["Excellence in ENT Surgery 2021"],
     about:
-      "Dr. Sanjay Verma is an expert in advanced ENT surgeries including endoscopic sinus surgery, cochlear implants, and micro-ear surgery. He has restored hearing in over 500 patients.",
+      "Dr. David Carter is an expert in advanced ENT surgeries including endoscopic sinus surgery, cochlear implants, and micro-ear surgery. He has restored hearing in over 500 patients.",
+    image: "/images/doctors/dr-david-carter.jpg",
   },
 ];
 

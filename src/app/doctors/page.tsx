@@ -65,10 +65,18 @@ export default function DoctorsPage() {
             {filtered.map((doc, i) => (
               <ScrollReveal key={doc.id} delay={i * 0.04}>
                 <div className="card-base card-interactive text-center h-full flex flex-col">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center mb-4">
-                    <span className="text-2xl font-heading font-bold text-primary/40">
-                      {doc.name.split(" ").slice(1).map(w => w[0]).join("")}
-                    </span>
+                  <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center mb-4 overflow-hidden relative border border-border/20">
+                    {doc.image ? (
+                      <img 
+                        src={doc.image} 
+                        alt={doc.name} 
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-2xl font-heading font-bold text-primary/40">
+                        {doc.name.split(" ").slice(1).map(w => w[0]).join("")}
+                      </span>
+                    )}
                   </div>
                   <h2 className="font-heading font-bold text-foreground">{doc.name}</h2>
                   <p className="text-primary text-sm font-medium mt-1">{doc.specialization}</p>
@@ -114,8 +122,16 @@ export default function DoctorsPage() {
           <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 animate-scale-in" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center shrink-0">
-                  <span className="text-xl font-heading font-bold text-primary/50">{selectedDoctor.name.split(" ").slice(1).map(w => w[0]).join("")}</span>
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center shrink-0 overflow-hidden relative border border-border/20">
+                  {selectedDoctor.image ? (
+                    <img 
+                      src={selectedDoctor.image} 
+                      alt={selectedDoctor.name} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xl font-heading font-bold text-primary/50">{selectedDoctor.name.split(" ").slice(1).map(w => w[0]).join("")}</span>
+                  )}
                 </div>
                 <div>
                   <h3 className="font-heading font-bold text-lg text-foreground">{selectedDoctor.name}</h3>

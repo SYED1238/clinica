@@ -17,9 +17,19 @@ export function HealthArticles() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
           {latest.map((post, i) => (
             <ScrollReveal key={post.id} delay={i * 0.08}>
-              <Link href={`/blog/${post.slug}`} className="card-base card-interactive group h-full flex flex-col">
-                <div className="aspect-[16/9] rounded-xl bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center mb-4 overflow-hidden">
-                  <span className="text-4xl opacity-30 group-hover:scale-110 transition-transform duration-300">📰</span>
+              <Link href={`/blog/${post.slug}`} className="card-base card-interactive group h-full flex flex-col transition-all duration-300 hover:border-primary/20 hover:shadow-lg relative overflow-hidden">
+                <div className="aspect-[16/9] rounded-xl bg-muted-light/60 overflow-hidden mb-4 relative">
+                  {post.image ? (
+                    <img 
+                      src={post.image} 
+                      alt={post.title} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center">
+                      <span className="text-4xl opacity-30 group-hover:scale-110 transition-transform duration-300">📰</span>
+                    </div>
+                  )}
                 </div>
                 <span className="inline-block px-2.5 py-1 rounded-md bg-primary-light text-primary text-xs font-semibold mb-2 self-start">
                   {post.category}

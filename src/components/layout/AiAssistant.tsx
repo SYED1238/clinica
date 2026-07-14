@@ -8,16 +8,22 @@ interface Action {
   href?: string;
 }
 
+interface Message {
+  id: string;
+  role: "user" | "assistant" | "system";
+  text: string;
+  queryLabel?: string;
+  actions?: Action[];
+  isAlert?: boolean;
+}
+
 export function AiAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
   const [inputValue, setInputValue] = useState("");
 
-  // Terminal Dashboard States
-  const [activeQuery, setActiveQuery] = useState<string>("");
-  const [activeResponse, setActiveResponse] = useState<string>("");
-  const [activeActions, setActiveActions] = useState<Action[]>([]);
-  const [activeIsAlert, setActiveIsAlert] = useState<boolean>(false);
+  // Conversational History State
+  const [messages, setMessages] = useState<Message[]>([]);
 
   // Dashboard Sub-navigation
   const [currentProtocolMenu, setCurrentProtocolMenu] = useState<"main" | "symptoms" | "doctors">("main");
@@ -33,66 +39,66 @@ export function AiAssistant() {
 
   useEffect(() => {
     readoutEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [activeResponse, isThinking, isScanning]);
+  }, [messages, isThinking, isScanning]);
 
   const handleOpenToggle = () => {
     setIsOpen(!isOpen);
     setShowTooltip(false);
-    if (!isOpen && !activeQuery) triggerWelcome();
+    if (!isOpen && messages.length === 0) triggerWelcome();
   };
 
   const triggerWelcome = () => {
-    setActiveQuery("SYSTEM BOOT PROTOCOL");
-    sendAiResponse(
-      "⚡ **Clinica AI Health Core Initialized**\n\nAI Diagnostic Agent is online and fully mapped to Clinica's 16 specialist parameters. \n\nSelect a diagnostic protocol below or input a custom telemetry query."
-    );
+    if (messages.length === 0) {
+      setMessages([
+        {
+          id: "welcome",
+          role: "assistant",
+          text: "⚡ **Clinica AI Health Core Initialized**\n\nAI Diagnostic Agent is online and fully mapped to Clinica's 16 specialist parameters. \n\nSelect a diagnostic protocol below or input a custom telemetry query."
+        }
+      ]);
+    }
   };
 
   const resetCoreConsole = () => {
-    setActiveQuery("");
-    setActiveResponse("");
-    setActiveActions([]);
-    setActiveIsAlert(false);
+    setMessages([]);
     setCurrentProtocolMenu("main");
   };
 
-  const sendAiResponse = (fullText: string, actions?: Action[], isAlert = false, delayMs = 800) => {
-    setIsThinking(true);
-    setActiveResponse("");
-    setActiveActions([]);
-    setActiveIsAlert(isAlert);
-
-    setTimeout(() => {
-      setIsThinking(false);
-      if (actions) setActiveActions(actions);
-
-      let currentIdx = 0;
-      const interval = setInterval(() => {
-        if (currentIdx < fullText.length) {
-          setActiveResponse(fullText.substring(0, currentIdx + 1));
-          currentIdx += 4;
-        } else {
-          clearInterval(interval);
-        }
-      }, 10);
-    }, delayMs);
+  const appendAiMessage = (text: string, actions?: Action[], isAlert = false, queryLabel?: string) => {
+    const newMsg: Message = {
+      id: Math.random().toString(36).substring(7),
+      role: "assistant",
+      text,
+      actions,
+      isAlert,
+      queryLabel
+    };
+    setMessages((prev) => [...prev, newMsg]);
   };
 
-  const callGeminiApi = async (userPrompt: string, historyText: string) => {
+  const callGeminiApi = async (userPrompt: string, history: Message[]) => {
     const apiKey = "AQ.Ab8RN6IfTJ7FmeBK5YGlWbDeGzvbw4aqNGv-yGZfz8FLg_I7Rw";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${apiKey}`;
 
     const systemPrompt = "You are Clinica AI, an advanced, elite AI Health Guide for Clinica Healthcare. " +
       "You help users analyze symptoms, query doctor nodes (Cardiology, Neurology, Pediatrics, Orthopedics), explain clinic hours, and route bookings. " +
       "Keep responses structured, professional, clear, and warm. Format key points, alerts, and department recommendations with bold markdown (**). " +
+      "CRITICAL: Do NOT introduce yourself or repeat introductory greeting formulas (like 'Greetings, I am Clinica AI') on subsequent messages once the conversation has started. Be direct and brief in follow-ups. " +
       "If users ask about symptoms, guide them professionally, identify potential department matches, and always include a clear disclaimer to seek in-person professional care or dial the Emergency line (+91 40 5555 9111) for severe symptoms.";
 
-    const contents = [
-      {
-        role: "user",
-        parts: [{ text: `System context: The user is interacting with an AI diagnostic dashboard. Previous state: ${historyText}. Current query: ${userPrompt}` }]
-      }
-    ];
+    // Build history content turns
+    const contents = history
+      .filter((msg) => msg.role === "user" || msg.role === "assistant")
+      .map((msg) => ({
+        role: msg.role === "user" ? "user" : "model",
+        parts: [{ text: msg.text }]
+      }));
+
+    // Append current user prompt
+    contents.push({
+      role: "user",
+      parts: [{ text: userPrompt }]
+    });
 
     try {
       const response = await fetch(url, {
@@ -117,159 +123,101 @@ export function AiAssistant() {
 
   const processQueryLocal = (query: string) => {
     const q = query.toLowerCase().trim();
+    let text = "";
+    let actions: Action[] = [];
+    let isAlert = false;
+    let queryLabel = "";
 
     if (q === "hello" || q === "hi" || q === "greetings" || q === "hey") {
-      setActiveQuery("GREETING PROTOCOL");
-      sendAiResponse(
-        "✨ **Clinica AI Core Online**\n\nGreetings! I am the Clinica AI Health Core, your advanced medical companion. I am ready to evaluate symptoms, navigate specialist directories, or arrange bookings. How can I guide you today?",
-        [
-          { label: "Check Symptoms 🤒", onClick: () => setCurrentProtocolMenu("symptoms") },
-          { label: "Find a Doctor 🩺", onClick: () => setCurrentProtocolMenu("doctors") },
-        ]
-      );
-      return;
-    }
-
-    if (q.includes("how are you") || q.includes("how is it going")) {
-      setActiveQuery("SYSTEM TELEMETRY CHECK");
-      sendAiResponse(
-        "🌐 **System Telemetry: Nominal**\n\nAll cognitive memory arrays and connection ports are fully optimized. Thank you for checking! How can I assist you with your health query today?"
-      );
-      return;
-    }
-
-    if (q.includes("who are you") || q.includes("what is your name") || q.includes("what are you")) {
-      setActiveQuery("SYSTEM IDENTIFICATION");
-      sendAiResponse(
-        "🤖 **Clinica AI Health Guide**\n\nI am the Clinica AI Health Core, a dedicated medical intelligence system. I can analyze symptoms across multiple nodes, search our specialist registry, and direct appointment configurations."
-      );
-      return;
-    }
-
-    if (q.includes("thank") || q.includes("thanks") || q.includes("perfect") || q.includes("awesome") || q.includes("cool")) {
-      setActiveQuery("LOG PROTOCOL: COMPLETED");
-      sendAiResponse(
-        "👍 **Command Log: Successful**\n\nYou are welcome! It is my duty to assist. Please let me know if you require further biometric checks or directory scheduling."
-      );
-      return;
-    }
-
-    if (q.includes("cough") || q.includes("cold") || q.includes("flu") || q.includes("throat") || q.includes("sneez") || q.includes("infect")) {
-      setActiveQuery("AUTO-TRIAGE: RESPIRATORY");
-      sendAiResponse(
-        "🌡️ **Triage Analysis: Systemic/Respiratory Node**\n\nRespiratory symptoms like persistent coughs, sore throat, or congestion are typical of viral or bacterial infections.\n\n* **Recommendation**: Rest, stay hydrated, and consult a physician if fever persists.\n* **Referral Node**: General Medicine Department.",
-        [{ label: "📅 Book General Medicine Consult", onClick: () => {}, href: "/appointment" }]
-      );
-      return;
-    }
-
-    if (q.includes("knee") || q.includes("back") || q.includes("joint") || q.includes("bone") || q.includes("fracture") || q.includes("sprain") || q.includes("shoulder") || q.includes("muscle")) {
-      setActiveQuery("AUTO-TRIAGE: ORTHOPEDIC");
-      sendAiResponse(
-        "🦴 **Triage Analysis: Musculoskeletal Node**\n\nJoint, back, or bone pains can suggest muscle strains, arthritis, ligament injuries, or fractures.\n\n* **Recommendation**: Rest the affected joint, apply cold compression, and avoid heavy loading.\n* **Referral Node**: Orthopedics Department.",
-        [{ label: "📅 Book Orthopedics Appointment", onClick: () => {}, href: "/appointment" }]
-      );
-      return;
-    }
-
-    if (q.includes("child") || q.includes("baby") || q.includes("kid") || q.includes("infant") || q.includes("pediatric")) {
-      setActiveQuery("AUTO-TRIAGE: PEDIATRIC");
-      sendAiResponse(
-        "👶 **Triage Analysis: Pediatric Node**\n\nChildhood wellness and symptoms require specialized care and child-centered diagnostics.\n\n* **Recommendation**: Track symptoms closely (temperature, hydration, sleep) for infants.\n* **Referral Node**: Pediatrics Department.",
-        [{ label: "📅 Book Pediatrics Appointment", onClick: () => {}, href: "/appointment" }]
-      );
-      return;
-    }
-
-    if (q.includes("migraine") || q.includes("dizzy") || q.includes("numb") || q.includes("seiz") || q.includes("paraly") || q.includes("brain")) {
-      setActiveQuery("AUTO-TRIAGE: NEUROLOGY");
-      sendAiResponse(
-        "🧠 **Triage Analysis: Neurological Node**\n\nNeurological symptoms like severe migraines, dizziness, numbness, or tingling require clinical nerve analysis.\n\n* **Recommendation**: If symptoms include sudden speech slur or leg weakness, seek emergency services immediately.\n* **Referral Node**: Neurology Department.",
-        [{ label: "📅 Book Neurology Appointment", onClick: () => {}, href: "/appointment" }]
-      );
-      return;
-    }
-
-    if (q.includes("heart") || q.includes("cardio") || q.includes("beat") || q.includes("pulse")) {
-      setActiveQuery("AUTO-TRIAGE: CARDIOVASCULAR");
-      sendAiResponse(
-        "❤️ **Triage Analysis: Cardiovascular Node**\n\nCardio markers or palpitations require rapid cardiology assessment.\n\n* **Recommendation**: Seek immediate ER support for sudden chest pain, shortness of breath, or left arm discomfort.\n* **Referral Node**: Cardiology Department.",
-        [
-          { label: "🚨 EMERGENCY CALL: +91 40 5555 9111", onClick: () => window.open("tel:+914055559111") },
-          { label: "📅 Book Cardiology Appointment", onClick: () => {}, href: "/appointment" },
-        ]
-      );
-      return;
-    }
-
-    if (q.includes("acid") || q.includes("digest") || q.includes("nausea") || q.includes("stomach") || q.includes("vomit") || q.includes("diarrhea")) {
-      setActiveQuery("AUTO-TRIAGE: GASTROENTEROLOGY");
-      sendAiResponse(
-        "🤢 **Triage Analysis: Gastrointestinal Node**\n\nPersistent abdominal pain, heartburn, or nausea is related to digestive inflammation or infection.\n\n* **Recommendation**: Stick to light meals, keep hydrated.\n* **Referral Node**: Gastroenterology Department.",
-        [{ label: "📅 Book Gastroenterology Consult", onClick: () => {}, href: "/appointment" }]
-      );
-      return;
-    }
-
-    if (q.includes("symptom") || q.includes("pain") || q.includes("fever") || q.includes("sick") || q.includes("hurt") || q.includes("analyze")) {
+      queryLabel = "GREETING PROTOCOL";
+      text = "✨ **Clinica AI Core Online**\n\nGreetings! I am the Clinica AI Health Core, your advanced medical companion. How can I guide you today?";
+      actions = [
+        { label: "Check Symptoms 🤒", onClick: () => setCurrentProtocolMenu("symptoms") },
+        { label: "Find a Doctor 🩺", onClick: () => setCurrentProtocolMenu("doctors") },
+      ];
+    } else if (q.includes("how are you") || q.includes("how is it going")) {
+      queryLabel = "SYSTEM TELEMETRY CHECK";
+      text = "🌐 **System Telemetry: Nominal**\n\nAll cognitive memory arrays and connection ports are fully optimized. Thank you for checking! How can I assist you with your health query today?";
+    } else if (q.includes("who are you") || q.includes("what is your name") || q.includes("what are you")) {
+      queryLabel = "SYSTEM IDENTIFICATION";
+      text = "🤖 **Clinica AI Health Guide**\n\nI am the Clinica AI Health Core, a dedicated medical intelligence system. I can analyze symptoms across multiple nodes, search our specialist registry, and direct appointment configurations.";
+    } else if (q.includes("thank") || q.includes("thanks") || q.includes("perfect") || q.includes("awesome") || q.includes("cool")) {
+      queryLabel = "LOG PROTOCOL: COMPLETED";
+      text = "👍 **Command Log: Successful**\n\nYou are welcome! It is my duty to assist. Please let me know if you require further biometric checks or directory scheduling.";
+    } else if (q.includes("cough") || q.includes("cold") || q.includes("flu") || q.includes("throat") || q.includes("sneez") || q.includes("infect")) {
+      queryLabel = "AUTO-TRIAGE: RESPIRATORY";
+      text = "🌡️ **Triage Analysis: Systemic/Respiratory Node**\n\nRespiratory symptoms like persistent coughs, sore throat, or congestion are typical of viral or bacterial infections.\n\n* **Recommendation**: Rest, stay hydrated, and consult a physician if fever persists.\n* **Referral Node**: General Medicine Department.";
+      actions = [{ label: "📅 Book General Medicine Consult", onClick: () => {}, href: "/appointment" }];
+    } else if (q.includes("knee") || q.includes("back") || q.includes("joint") || q.includes("bone") || q.includes("fracture") || q.includes("sprain") || q.includes("shoulder") || q.includes("muscle")) {
+      queryLabel = "AUTO-TRIAGE: ORTHOPEDIC";
+      text = "🦴 **Triage Analysis: Musculoskeletal Node**\n\nJoint, back, or bone pains can suggest muscle strains, arthritis, ligament injuries, or fractures.\n\n* **Recommendation**: Rest the affected joint, apply cold compression, and avoid heavy loading.\n* **Referral Node**: Orthopedics Department.";
+      actions = [{ label: "📅 Book Orthopedics Appointment", onClick: () => {}, href: "/appointment" }];
+    } else if (q.includes("child") || q.includes("baby") || q.includes("kid") || q.includes("infant") || q.includes("pediatric")) {
+      queryLabel = "AUTO-TRIAGE: PEDIATRIC";
+      text = "👶 **Triage Analysis: Pediatric Node**\n\nChildhood wellness and symptoms require specialized care and child-centered diagnostics.\n\n* **Recommendation**: Track symptoms closely (temperature, hydration, sleep) for infants.\n* **Referral Node**: Pediatrics Department.";
+      actions = [{ label: "📅 Book Pediatrics Appointment", onClick: () => {}, href: "/appointment" }];
+    } else if (q.includes("migraine") || q.includes("dizzy") || q.includes("numb") || q.includes("seiz") || q.includes("paraly") || q.includes("brain")) {
+      queryLabel = "AUTO-TRIAGE: NEUROLOGY";
+      text = "🧠 **Triage Analysis: Neurological Node**\n\nNeurological symptoms like severe migraines, dizziness, numbness, or tingling require clinical nerve analysis.\n\n* **Recommendation**: If symptoms include sudden speech slur or leg weakness, seek emergency services immediately.\n* **Referral Node**: Neurology Department.";
+      actions = [{ label: "📅 Book Neurology Appointment", onClick: () => {}, href: "/appointment" }];
+    } else if (q.includes("heart") || q.includes("cardio") || q.includes("beat") || q.includes("pulse")) {
+      queryLabel = "AUTO-TRIAGE: CARDIOVASCULAR";
+      text = "❤️ **Triage Analysis: Cardiovascular Node**\n\nCardio markers or palpitations require rapid cardiology assessment.\n\n* **Recommendation**: Seek immediate ER support for sudden chest pain, shortness of breath, or left arm discomfort.\n* **Referral Node**: Cardiology Department.";
+      actions = [
+        { label: "🚨 EMERGENCY CALL: +91 40 5555 9111", onClick: () => window.open("tel:+914055559111") },
+        { label: "📅 Book Cardiology Appointment", onClick: () => {}, href: "/appointment" },
+      ];
+      isAlert = true;
+    } else if (q.includes("acid") || q.includes("digest") || q.includes("nausea") || q.includes("stomach") || q.includes("vomit") || q.includes("diarrhea")) {
+      queryLabel = "AUTO-TRIAGE: GASTROENTEROLOGY";
+      text = "🤢 **Triage Analysis: Gastrointestinal Node**\n\nPersistent abdominal pain, heartburn, or nausea is related to digestive inflammation or infection.\n\n* **Recommendation**: Stick to light meals, keep hydrated.\n* **Referral Node**: Gastroenterology Department.";
+      actions = [{ label: "📅 Book Gastroenterology Consult", onClick: () => {}, href: "/appointment" }];
+    } else if (q.includes("symptom") || q.includes("pain") || q.includes("fever") || q.includes("sick") || q.includes("hurt") || q.includes("analyze")) {
       setCurrentProtocolMenu("symptoms");
-      setActiveQuery("PROTOCOL: SYMPTOM SELECTOR");
-      setActiveResponse("Select a clinical symptom category from the dashboard menu below to trigger a biometrics scan.");
-      return;
-    }
-
-    if (q.includes("doctor") || q.includes("specialist") || q.includes("physician") || q.includes("schedule")) {
+      queryLabel = "PROTOCOL: SYMPTOM SELECTOR";
+      text = "Select a clinical symptom category from the dashboard menu below to trigger a biometrics scan.";
+    } else if (q.includes("doctor") || q.includes("specialist") || q.includes("physician") || q.includes("schedule")) {
       setCurrentProtocolMenu("doctors");
-      setActiveQuery("PROTOCOL: DIRECTORY GATEWAY");
-      setActiveResponse("Select a medical specialty from the dashboard menu below to load physician schedules.");
-      return;
-    }
-
-    if (q.includes("book") || q.includes("appointment") || q.includes("schedule") || q.includes("reserve") || q.includes("visit")) {
-      setActiveQuery("ACTION: APPOINTMENT ROUTE");
-      sendAiResponse(
-        "📅 **Book an Appointment**\n\nYou can book your appointment online in under 2 minutes. Click the button below, or call our desk directly at 📞 +91 40 5555 0199.",
-        [{ label: "Book Appointment Online ➔", onClick: () => {}, href: "/appointment" }]
-      );
-      return;
-    }
-
-    if (q.includes("hour") || q.includes("time") || q.includes("open") || q.includes("when")) {
-      setActiveQuery("TELEMETRY: CLINIC HOURS");
-      sendAiResponse(
-        "🏥 **Clinica Operating Hours**:\n\n* **Outpatient Consultations**: Monday – Saturday [08:00 AM - 08:00 PM]\n* **Emergency Center & Diagnostics**: 24/7 [Always Open]\n* **Emergency Hotline**: +91 40 5555 9111"
-      );
-      return;
-    }
-
-    if (q.includes("contact") || q.includes("phone") || q.includes("call") || q.includes("address") || q.includes("location")) {
-      setActiveQuery("TELEMETRY: LOCATION & CHANNELS");
-      sendAiResponse(
-        "📍 **Clinica Contact Details**:\n\n* **Address**: 12, Cyber Hills, Gachibowli, Hyderabad, TS\n* **Phone Desk**: +91 40 5555 0199\n* **Emergency Line**: +91 40 5555 9111\n* **Email**: care@clinica.health"
-      );
-      return;
-    }
-
-    setActiveQuery(`COM: "${query.length > 20 ? query.substring(0, 20) + '...' : query}"`);
-    sendAiResponse(
-      "⚡ **Clinica Diagnostics Report**\n\nBiometric analysis successfully compiled. I am ready to route clinical inquiries. Select a diagnostic protocol from the menu, or tell me where it hurts to map to a node.",
-      [
+      queryLabel = "PROTOCOL: DIRECTORY GATEWAY";
+      text = "Select a medical specialty from the dashboard menu below to load physician schedules.";
+    } else if (q.includes("book") || q.includes("appointment") || q.includes("schedule") || q.includes("reserve") || q.includes("visit")) {
+      queryLabel = "ACTION: APPOINTMENT ROUTE";
+      text = "📅 **Book an Appointment**\n\nYou can book your appointment online in under 2 minutes. Click the button below, or call our desk directly at 📞 +91 40 5555 0199.";
+      actions = [{ label: "Book Appointment Online ➔", onClick: () => {}, href: "/appointment" }];
+    } else if (q.includes("hour") || q.includes("time") || q.includes("open") || q.includes("when")) {
+      queryLabel = "TELEMETRY: CLINIC HOURS";
+      text = "🏥 **Clinica Operating Hours**:\n\n* **Outpatient Consultations**: Monday – Saturday [08:00 AM - 08:00 PM]\n* **Emergency Center & Diagnostics**: 24/7 [Always Open]\n* **Emergency Hotline**: +91 40 5555 9111";
+    } else if (q.includes("contact") || q.includes("phone") || q.includes("call") || q.includes("address") || q.includes("location")) {
+      queryLabel = "TELEMETRY: LOCATION & CHANNELS";
+      text = "📍 **Clinica Contact Details**:\n\n* **Address**: 12, Cyber Hills, Gachibowli, Hyderabad, TS\n* **Phone Desk**: +91 40 5555 0199\n* **Emergency Line**: +91 40 5555 9111\n* **Email**: care@clinica.health";
+    } else {
+      queryLabel = `COM: "${query.length > 20 ? query.substring(0, 20) + '...' : query}"`;
+      text = "⚡ **Clinica Diagnostics Report**\n\nBiometric analysis successfully compiled. I am ready to route clinical inquiries. Select a diagnostic protocol from the menu, or tell me where it hurts to map to a node.";
+      actions = [
         { label: "Triage Symptoms 🤒", onClick: () => setCurrentProtocolMenu("symptoms") },
         { label: "Find a Doctor 🩺", onClick: () => setCurrentProtocolMenu("doctors") },
         { label: "Reset Core Console", onClick: resetCoreConsole },
-      ]
-    );
+      ];
+    }
+
+    appendAiMessage(text, actions, isAlert, queryLabel);
   };
 
   const handleSymptomSelect = (symptom: string) => {
-    setActiveQuery(`BIO-SCAN MARKER: "${symptom}"`);
+    const userMsg: Message = {
+      id: Math.random().toString(36).substring(7),
+      role: "user",
+      text: symptom,
+      queryLabel: `BIO-SCAN TRIGGER: "${symptom}"`
+    };
+    setMessages((prev) => [...prev, userMsg]);
     setIsScanning(true);
 
     setTimeout(() => {
       setIsScanning(false);
 
       if (symptom === "Chest Pain") {
-        sendAiResponse(
+        appendAiMessage(
           "⚠️ **Cardiology Triage Evaluation** (98% Match)\n\nChest pain can indicate a serious cardiovascular event. Please take this seriously:\n\n* **Action**: Please seek emergency medical care immediately.\n* **Priority Channel**: Our Cardiology Department has top specialists on call. Click below to contact our emergency hotline.",
           [
             { label: "🚨 Call Emergency Hotline (+91 40 5555 9111)", onClick: () => window.open("tel:+914055559111") },
@@ -278,17 +226,17 @@ export function AiAssistant() {
           true
         );
       } else if (symptom === "High Fever") {
-        sendAiResponse(
+        appendAiMessage(
           "🌡️ **Systemic Triage Evaluation** (95% Match)\n\nA high fever is generally an immune response. If it exceeds 103°F (39.4°C) or is accompanied by severe chills or rash, consult a doctor promptly.\n\n* **Recommendation**: Rest, stay hydrated, and consult a physician.\n* **Specialist Node**: General Medicine Department.",
           [{ label: "📅 Book General Medicine Consult", onClick: () => {}, href: "/appointment" }]
         );
       } else if (symptom === "Severe Headache") {
-        sendAiResponse(
+        appendAiMessage(
           "🧠 **Neurology Triage Evaluation** (97% Match)\n\nSudden, severe headaches should be professionally evaluated, especially if accompanied by a stiff neck, fever, or visual changes.\n\n* **Recommendation**: Seek evaluation for chronic headaches or migraines.\n* **Specialist Node**: Neurology Department.",
           [{ label: "📅 Book Neurology Appointment", onClick: () => {}, href: "/appointment" }]
         );
       } else if (symptom === "Stomach Pain") {
-        sendAiResponse(
+        appendAiMessage(
           "🤢 **Gastric Triage Evaluation** (94% Match)\n\nPersistent or sharp abdominal pain can be linked to digestive tract issues (appendicitis, ulcers, or food intolerance).\n\n* **Recommendation**: Monitor discomfort patterns, keep meals light.\n* **Specialist Node**: Gastroenterology Department.",
           [{ label: "📅 Book Gastroenterology Consult", onClick: () => {}, href: "/appointment" }]
         );
@@ -297,29 +245,35 @@ export function AiAssistant() {
   };
 
   const handleDoctorSelect = (dept: string) => {
-    setActiveQuery(`DIRECTORY MARKER: "${dept}"`);
+    const userMsg: Message = {
+      id: Math.random().toString(36).substring(7),
+      role: "user",
+      text: `Show doctors for ${dept}`,
+      queryLabel: `DIRECTORY MARKER: "${dept}"`
+    };
+    setMessages((prev) => [...prev, userMsg]);
     setIsScanning(true);
 
     setTimeout(() => {
       setIsScanning(false);
 
       if (dept === "Cardiology") {
-        sendAiResponse(
+        appendAiMessage(
           "❤️ **Cardiology Department Specialists**:\n\n1. **Dr. Sarah Rahman** (MD, FACC)\n   - *Specialty*: Interventional Cardiology\n   - *Experience*: 16+ Years\n\n2. **Dr. Rajiv Mehta** (MD, DM)\n   - *Specialty*: Electrophysiology & Arrhythmia\n   - *Experience*: 12+ Years",
           [{ label: "📅 Book Cardiology Appointment", onClick: () => {}, href: "/appointment" }]
         );
       } else if (dept === "Neurology") {
-        sendAiResponse(
+        appendAiMessage(
           "🧠 **Neurology Department Specialists**:\n\n1. **Dr. Rajesh Verma** (MD, DM)\n   - *Specialty*: Stroke Care & Spine Disorders\n   - *Experience*: 18+ Years\n\n2. **Dr. Neha Sen** (MD, DNB)\n   - *Specialty*: Migraine Therapies & Neurophysiology\n   - *Experience*: 10+ Years",
           [{ label: "📅 Book Neurology Appointment", onClick: () => {}, href: "/appointment" }]
         );
       } else if (dept === "Pediatrics") {
-        sendAiResponse(
+        appendAiMessage(
           "👶 **Pediatrics Department Specialists**:\n\n1. **Dr. Amit Patel** (MD, DCH)\n   - *Specialty*: Neonatology & Immunization\n   - *Experience*: 14+ Years\n\n2. **Dr. Priya Das** (MD)\n   - *Specialty*: Adolescent Health & Childhood Wellness\n   - *Experience*: 9+ Years",
           [{ label: "📅 Book Pediatrics Appointment", onClick: () => {}, href: "/appointment" }]
         );
       } else if (dept === "Orthopedics") {
-        sendAiResponse(
+        appendAiMessage(
           "🦴 **Orthopedics Department Specialists**:\n\n1. **Dr. Vikram Malhotra** (MS, MCh)\n   - *Specialty*: Joint Replacement & Joint Trauma\n   - *Experience*: 20+ Years\n\n2. **Dr. Sanjay Lal** (MS)\n   - *Specialty*: Spine Realignment & Ortho-Trauma\n   - *Experience*: 11+ Years",
           [{ label: "📅 Book Orthopedics Appointment", onClick: () => {}, href: "/appointment" }]
         );
@@ -332,14 +286,20 @@ export function AiAssistant() {
     if (!inputValue.trim()) return;
 
     const userText = inputValue;
-    setActiveQuery(`INPUT COMMAND: "${userText}"`);
     setInputValue("");
     setIsThinking(true);
-    setActiveResponse("");
-    setActiveActions([]);
-    setActiveIsAlert(false);
 
-    const apiReply = await callGeminiApi(userText, activeResponse);
+    const userMsg: Message = {
+      id: Math.random().toString(36).substring(7),
+      role: "user",
+      text: userText,
+      queryLabel: `INPUT COMMAND: "${userText.length > 25 ? userText.substring(0, 25) + '...' : userText}"`
+    };
+
+    const updatedMessages = [...messages, userMsg];
+    setMessages(updatedMessages);
+
+    const apiReply = await callGeminiApi(userText, updatedMessages);
     setIsThinking(false);
 
     if (apiReply) {
@@ -355,7 +315,7 @@ export function AiAssistant() {
         actions.push({ label: "🩺 View Specialists", onClick: () => {}, href: "/doctors" });
       }
 
-      sendAiResponse(apiReply, actions.length > 0 ? actions : undefined, isCardioAlert);
+      appendAiMessage(apiReply, actions.length > 0 ? actions : undefined, isCardioAlert);
     } else {
       processQueryLocal(userText);
     }
@@ -578,8 +538,8 @@ export function AiAssistant() {
         <div className="flex-1 overflow-hidden relative z-10 flex flex-col">
           <div className="flex-1 overflow-y-auto p-5 ai-chat-scroll flex flex-col gap-4">
 
-            {/* ─── Idle: Orb + Protocol Menu ─── */}
-            {!activeQuery && (
+            {/* ─── Idle State when no messages exist ─── */}
+            {messages.length === 0 && (
               <>
                 {/* Animated Core Orb */}
                 <div className="flex flex-col items-center pt-4 pb-2">
@@ -627,7 +587,7 @@ export function AiAssistant() {
                     ))}
                   </div>
 
-                  <p className="text-[10px] text-white/30 mt-3 text-center max-w-[240px] leading-relaxed">
+                  <p className="text-[10px] text-white/30 mt-3 text-center max-w-[240px] leading-relaxed font-mono uppercase tracking-wider">
                     AI Health Core ready. Select a protocol or type your query below.
                   </p>
                 </div>
@@ -683,7 +643,7 @@ export function AiAssistant() {
                           <button
                             key={s.symptom}
                             onClick={() => handleSymptomSelect(s.symptom)}
-                            className="flex items-center gap-2 px-3 py-3 rounded-xl text-[11px] font-medium text-white/70 hover:text-white cursor-pointer transition-all duration-200 hover:-translate-y-0.5"
+                            className="flex items-center gap-2 px-3 py-3 rounded-xl text-[11px] font-medium text-white/70 hover:text-white cursor-pointer transition-all duration-200 hover:-translate-y-0.5 animate-ai-message-in"
                             style={{
                               background: "rgba(255,255,255,0.04)",
                               border: "1px solid rgba(255,255,255,0.06)",
@@ -716,7 +676,7 @@ export function AiAssistant() {
                           <button
                             key={dept}
                             onClick={() => handleDoctorSelect(dept)}
-                            className="px-3 py-3 rounded-xl text-[11px] font-medium text-white/70 hover:text-white cursor-pointer transition-all duration-200 hover:-translate-y-0.5 text-left"
+                            className="px-3 py-3 rounded-xl text-[11px] font-medium text-white/70 hover:text-white cursor-pointer transition-all duration-200 hover:-translate-y-0.5 text-left animate-ai-message-in"
                             style={{
                               background: "rgba(255,255,255,0.04)",
                               border: "1px solid rgba(255,255,255,0.06)",
@@ -740,182 +700,161 @@ export function AiAssistant() {
               </>
             )}
 
-            {/* ─── Active Query: Mini-orb + Readout ─── */}
-            {activeQuery && (
-              <div className="flex-1 flex flex-col gap-3 min-h-0" style={{ animation: "ai-message-in 0.3s ease-out" }}>
-
-                {/* Mini header strip */}
-                <div
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl"
-                  style={{
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                  }}
-                >
-                  <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                    style={{
-                      background: "linear-gradient(135deg, #1a6bb5, #3db8c1)",
-                      boxShadow: "0 0 12px rgba(61,184,193,0.3)",
-                      transition: "transform 0.5s ease",
-                      transform: isActive ? "scale(1.15)" : "scale(1)",
-                    }}
-                  >
-                    <span className="text-white text-[8px] font-bold font-mono">AI</span>
-                  </div>
-
-                  {/* Mini waveform */}
-                  <div className="flex items-end gap-[2px] h-3.5">
-                    {[0.3, 0.6, 0.4, 0.8, 0.5].map((d, i) => (
-                      <span
-                        key={i}
-                        className="w-[2px] rounded-full origin-bottom"
-                        style={{
-                          background: "linear-gradient(to top, #1a6bb5, #3db8c1)",
-                          height: isActive ? "100%" : `${d * 100}%`,
-                          animation: isActive ? `ai-wave-bar ${0.5 + i * 0.1}s ease-in-out infinite ${i * 0.06}s` : "none",
-                          transition: "height 0.3s ease",
-                        }}
-                      />
-                    ))}
-                  </div>
-
-                  <span className="flex-1 text-[9px] font-mono text-white/30 uppercase truncate tracking-wider">
-                    {activeQuery}
-                  </span>
-
+            {/* ─── Conversational Message Log Feed ─── */}
+            {messages.length > 0 && (
+              <div className="flex-1 flex flex-col gap-3 min-h-0">
+                <div className="flex justify-between items-center px-1 py-1 text-[9px] font-mono text-white/30 uppercase tracking-wider border-b border-white/5 shrink-0">
+                  <span>TELEMETRY SESSION LOG</span>
                   <button
                     onClick={resetCoreConsole}
-                    className="text-[9px] font-semibold text-white/30 hover:text-[#3db8c1] transition cursor-pointer whitespace-nowrap"
+                    className="text-[9px] font-semibold text-white/40 hover:text-[#3db8c1] transition cursor-pointer"
                   >
-                    Reset
+                    RESET CORE
                   </button>
                 </div>
 
-                {/* Bio scan readout */}
-                {isScanning && (
-                  <div
-                    className="p-4 rounded-2xl space-y-3"
-                    style={{
-                      background: "rgba(61,184,193,0.06)",
-                      border: "1px solid rgba(61,184,193,0.12)",
-                      animation: "ai-message-in 0.3s ease-out",
-                    }}
-                  >
-                    <div className="flex justify-between text-[10px] font-mono tracking-wider">
-                      <span className="text-[#3db8c1]/80">[SCANNING]</span>
-                      <span className="text-[#3db8c1] animate-pulse">ANALYSING...</span>
-                    </div>
-                    <div className="text-[10px] text-white/30 space-y-1 font-mono">
-                      <div>• Cardio markers: CHECKING...</div>
-                      <div>• Systemic markers: NOMINAL</div>
-                      <div>• Neural markers: COMPILING...</div>
-                    </div>
-                    <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.05)" }}>
+                <div className="flex-1 overflow-y-auto flex flex-col gap-4 pr-1 py-2 ai-chat-scroll min-h-0">
+                  {messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`flex flex-col gap-1.5 w-full ${
+                        msg.role === "user" ? "items-end" : "items-start"
+                      }`}
+                    >
+                      {/* Optional metadata or query stamp */}
+                      {msg.queryLabel && (
+                        <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider px-2">
+                          {msg.queryLabel}
+                        </div>
+                      )}
+
                       <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: "65%",
-                          background: "linear-gradient(90deg, #1a6bb5, #3db8c1)",
-                          boxShadow: "0 0 8px rgba(61,184,193,0.4)",
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Response readout card */}
-                {!isScanning && (
-                  <div
-                    className={`flex-1 overflow-y-auto px-4 py-4 rounded-2xl text-[12.5px] leading-relaxed ai-chat-scroll transition-all duration-300 ${
-                      activeIsAlert ? "" : ""
-                    }`}
-                    style={{
-                      background: activeIsAlert ? "rgba(220,74,74,0.08)" : "rgba(255,255,255,0.03)",
-                      border: activeIsAlert ? "1px solid rgba(220,74,74,0.2)" : "1px solid rgba(255,255,255,0.05)",
-                      color: "rgba(255,255,255,0.8)",
-                    }}
-                  >
-                    {activeResponse.split("\n\n").map((para, i) => (
-                      <p key={i} className={i > 0 ? "mt-3" : ""}>
-                        {para.split("\n").map((line, j) => (
-                          <span key={j} className="block">
-                            {line.split("**").map((part, k) => (
-                              k % 2 === 1 ? <strong key={k} style={{ color: activeIsAlert ? "#ff8a8a" : "#5cc8d0", fontWeight: 600 }}>{part}</strong> : part
+                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-[12.5px] leading-relaxed transition-all duration-300 ${
+                          msg.role === "user"
+                            ? "bg-[#1a6bb5]/12 border border-[#1a6bb5]/25 text-white/95 self-end"
+                            : msg.isAlert
+                            ? "bg-red-500/8 border border-red-500/20 text-white/90"
+                            : "bg-white/3 border border-white/5 text-white/90"
+                        }`}
+                      >
+                        {msg.text.split("\n\n").map((para, i) => (
+                          <p key={i} className={i > 0 ? "mt-3" : ""}>
+                            {para.split("\n").map((line, j) => (
+                              <span key={j} className="block">
+                                {line.split("**").map((part, k) => (
+                                  k % 2 === 1 ? (
+                                    <strong key={k} style={{ color: msg.isAlert ? "#ff8a8a" : "#5cc8d0", fontWeight: 600 }}>
+                                      {part}
+                                    </strong>
+                                  ) : (
+                                    part
+                                  )
+                                ))}
+                              </span>
                             ))}
-                          </span>
+                          </p>
                         ))}
-                      </p>
-                    ))}
 
-                    {/* Thinking dots */}
-                    {isThinking && (
-                      <span className="inline-flex items-center gap-1.5 mt-3">
-                        {[0, 1, 2].map((i) => (
-                          <span
-                            key={i}
-                            className="w-1.5 h-1.5 rounded-full animate-bounce"
-                            style={{
-                              background: ["#1a6bb5", "#3db8c1", "#2da85e"][i],
-                              animationDelay: `${i * 150}ms`,
-                            }}
-                          />
-                        ))}
-                      </span>
-                    )}
-
-                    {/* Action buttons */}
-                    {activeActions.length > 0 && (
-                      <div className="flex flex-col gap-2 mt-4">
-                        {activeActions.map((act, index) =>
-                          act.href ? (
-                            <a
-                              key={index}
-                              href={act.href}
-                              className="w-full text-center px-4 py-2.5 text-[11px] font-semibold rounded-xl transition-all duration-200 hover:-translate-y-0.5"
-                              style={{
-                                background: "rgba(26,107,181,0.12)",
-                                border: "1px solid rgba(26,107,181,0.25)",
-                                color: "#5cc8d0",
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.background = "rgba(26,107,181,0.25)";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "rgba(26,107,181,0.12)";
-                              }}
-                            >
-                              {act.label}
-                            </a>
-                          ) : (
-                            <button
-                              key={index}
-                              onClick={act.onClick}
-                              className="w-full text-left px-4 py-2.5 text-[11px] font-medium rounded-xl transition-all duration-200 cursor-pointer hover:-translate-y-0.5"
-                              style={{
-                                background: "rgba(255,255,255,0.03)",
-                                border: "1px solid rgba(255,255,255,0.08)",
-                                color: "rgba(255,255,255,0.7)",
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.background = "rgba(255,255,255,0.08)";
-                                e.currentTarget.style.color = "rgba(255,255,255,0.95)";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "rgba(255,255,255,0.03)";
-                                e.currentTarget.style.color = "rgba(255,255,255,0.7)";
-                              }}
-                            >
-                              {act.label}
-                            </button>
-                          )
+                        {/* Actions nested directly inside message */}
+                        {msg.actions && msg.actions.length > 0 && (
+                          <div className="flex flex-col gap-2 mt-4">
+                            {msg.actions.map((act, index) =>
+                              act.href ? (
+                                <a
+                                  key={index}
+                                  href={act.href}
+                                  className="w-full text-center px-4 py-2.5 text-[11px] font-semibold rounded-xl transition-all duration-200 hover:-translate-y-0.5 block"
+                                  style={{
+                                    background: "rgba(26,107,181,0.12)",
+                                    border: "1px solid rgba(26,107,181,0.25)",
+                                    color: "#5cc8d0",
+                                  }}
+                                >
+                                  {act.label}
+                                </a>
+                              ) : (
+                                <button
+                                  key={index}
+                                  onClick={act.onClick}
+                                  className="w-full text-left px-4 py-2.5 text-[11px] font-medium rounded-xl transition-all duration-200 cursor-pointer hover:-translate-y-0.5"
+                                  style={{
+                                    background: "rgba(255,255,255,0.03)",
+                                    border: "1px solid rgba(255,255,255,0.08)",
+                                    color: "rgba(255,255,255,0.7)",
+                                  }}
+                                >
+                                  {act.label}
+                                </button>
+                              )
+                            )}
+                          </div>
                         )}
                       </div>
-                    )}
+                    </div>
+                  ))}
 
-                    <div ref={readoutEndRef} />
-                  </div>
-                )}
+                  {/* Thinking dots */}
+                  {isThinking && (
+                    <div className="flex items-start gap-3 animate-ai-message-in">
+                      <div
+                        className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                        style={{
+                          background: "linear-gradient(135deg, #1a6bb5, #3db8c1)",
+                          boxShadow: "0 0 12px rgba(61,184,193,0.3)",
+                        }}
+                      >
+                        <span className="text-white text-[8px] font-bold font-mono">AI</span>
+                      </div>
+                      <div className="bg-white/3 border border-white/5 rounded-2xl px-4 py-3 text-[12.5px] leading-relaxed">
+                        <span className="inline-flex items-center gap-1.5">
+                          {[0, 1, 2].map((i) => (
+                            <span
+                              key={i}
+                              className="w-1.5 h-1.5 rounded-full animate-bounce"
+                              style={{
+                                background: ["#1a6bb5", "#3db8c1", "#2da85e"][i],
+                                animationDelay: `${i * 150}ms`,
+                              }}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Bio scan readout */}
+                  {isScanning && (
+                    <div
+                      className="p-4 rounded-2xl space-y-3 animate-ai-message-in"
+                      style={{
+                        background: "rgba(61,184,193,0.06)",
+                        border: "1px solid rgba(61,184,193,0.12)",
+                      }}
+                    >
+                      <div className="flex justify-between text-[10px] font-mono tracking-wider">
+                        <span className="text-[#3db8c1]/80">[SCANNING]</span>
+                        <span className="text-[#3db8c1] animate-pulse">ANALYSING...</span>
+                      </div>
+                      <div className="text-[10px] text-white/30 space-y-1 font-mono">
+                        <div>• Cardio markers: CHECKING...</div>
+                        <div>• Systemic markers: NOMINAL</div>
+                        <div>• Neural markers: COMPILING...</div>
+                      </div>
+                      <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.05)" }}>
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: "65%",
+                            background: "linear-gradient(90deg, #1a6bb5, #3db8c1)",
+                            boxShadow: "0 0 8px rgba(61,184,193,0.4)",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div ref={readoutEndRef} />
+                </div>
               </div>
             )}
           </div>

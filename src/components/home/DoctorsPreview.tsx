@@ -24,10 +24,18 @@ export function DoctorsPreview() {
             <ScrollReveal key={doc.id} delay={i * 0.08}>
               <div className="card-base card-interactive group text-center">
                 {/* Avatar */}
-                <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                  <span className="text-3xl font-heading font-bold text-primary/40">
-                    {doc.name.split(" ").slice(1).map(w => w[0]).join("")}
-                  </span>
+                <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform overflow-hidden relative border border-border/20">
+                  {doc.image ? (
+                    <img 
+                      src={doc.image} 
+                      alt={doc.name} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-3xl font-heading font-bold text-primary/40">
+                      {doc.name.split(" ").slice(1).map(w => w[0]).join("")}
+                    </span>
+                  )}
                 </div>
                 <h3 className="font-heading font-bold text-foreground">{doc.name}</h3>
                 <p className="text-primary text-sm font-medium mt-1">{doc.specialization}</p>
@@ -78,10 +86,18 @@ export function DoctorsPreview() {
           >
             <div className="flex items-start justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center shrink-0">
-                  <span className="text-xl font-heading font-bold text-primary/50">
-                    {selectedDoctor.name.split(" ").slice(1).map(w => w[0]).join("")}
-                  </span>
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center shrink-0 overflow-hidden relative border border-border/20">
+                  {selectedDoctor.image ? (
+                    <img 
+                      src={selectedDoctor.image} 
+                      alt={selectedDoctor.name} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xl font-heading font-bold text-primary/50">
+                      {selectedDoctor.name.split(" ").slice(1).map(w => w[0]).join("")}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <h3 id="doctor-modal-title" className="font-heading font-bold text-lg text-foreground">{selectedDoctor.name}</h3>

@@ -35,8 +35,18 @@ export default function BlogPage() {
             <ScrollReveal>
               <Link href={`/blog/${featured.slug}`} className="card-base card-interactive block mb-12 group">
                 <div className="grid md:grid-cols-2 gap-6">
-                  <div className="aspect-[16/9] rounded-xl bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center overflow-hidden">
-                    <span className="text-6xl opacity-20 group-hover:scale-110 transition-transform duration-300">📰</span>
+                  <div className="aspect-[16/9] rounded-xl bg-muted-light/60 overflow-hidden relative">
+                    {featured.image ? (
+                      <img 
+                        src={featured.image} 
+                        alt={featured.title} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center">
+                        <span className="text-6xl opacity-20 group-hover:scale-110 transition-transform duration-300">📰</span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-col justify-center">
                     <span className="inline-block px-3 py-1 bg-primary-light text-primary text-xs font-semibold rounded-md mb-3 self-start">{featured.category}</span>
@@ -87,8 +97,18 @@ export default function BlogPage() {
             {filtered.map((post, i) => (
               <ScrollReveal key={post.id} delay={i * 0.05}>
                 <Link href={`/blog/${post.slug}`} className="card-base card-interactive group h-full flex flex-col">
-                  <div className="aspect-[16/9] rounded-xl bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center mb-4 overflow-hidden">
-                    <span className="text-4xl opacity-30 group-hover:scale-110 transition-transform duration-300">📰</span>
+                  <div className="aspect-[16/9] rounded-xl bg-muted-light/60 overflow-hidden mb-4 relative">
+                    {post.image ? (
+                      <img 
+                        src={post.image} 
+                        alt={post.title} 
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-primary/5 to-secondary/5 flex items-center justify-center">
+                        <span className="text-4xl opacity-30 group-hover:scale-110 transition-transform duration-300">📰</span>
+                      </div>
+                    )}
                   </div>
                   <span className="inline-block px-2.5 py-1 rounded-md bg-primary-light text-primary text-xs font-semibold mb-2 self-start">{post.category}</span>
                   <h2 className="font-heading font-bold text-foreground mb-2 leading-snug group-hover:text-primary transition-colors line-clamp-2">{post.title}</h2>

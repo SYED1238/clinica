@@ -10,6 +10,7 @@ export interface BlogPost {
   date: string;
   readTime: number;
   featured: boolean;
+  image?: string;
 }
 
 export const blogCategories = [
@@ -83,6 +84,7 @@ Don't wait for symptoms to appear. Schedule your annual health checkup today. At
     date: "2024-12-10",
     readTime: 6,
     featured: true,
+    image: "/gallery/laboratory.png",
   },
   {
     id: "blog-2",
@@ -143,6 +145,7 @@ If you have existing heart conditions or risk factors, consult our cardiology te
     date: "2024-11-28",
     readTime: 5,
     featured: false,
+    image: "/gallery/elder-garden.png",
   },
   {
     id: "blog-3",
@@ -210,6 +213,7 @@ At Clinica, our diabetology team provides comprehensive diabetes management incl
     date: "2024-11-15",
     readTime: 7,
     featured: false,
+    image: "/gallery/reception-lobby.png",
   },
   {
     id: "blog-4",
@@ -290,6 +294,7 @@ Our Women's Wellness programs are designed for each life stage. Dr. Sneha Reddy 
     date: "2024-10-20",
     readTime: 6,
     featured: false,
+    image: "/gallery/patient-room.png",
   },
   {
     id: "blog-5",
@@ -360,6 +365,7 @@ At Clinica, we take sleep health seriously. Our physicians can evaluate sleep di
     date: "2024-10-05",
     readTime: 5,
     featured: false,
+    image: "/gallery/hospital-corridor.png",
   },
   {
     id: "blog-6",
@@ -428,5 +434,6 @@ At Clinica, our emergency department is equipped with advanced cardiac life supp
     date: "2024-09-15",
     readTime: 6,
     featured: false,
+    image: "/gallery/operation-theatre.png",
   },
 ];
