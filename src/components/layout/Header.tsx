@@ -28,14 +28,15 @@ export function Header() {
   }, [mobileOpen]);
 
   return (
-    <header
-      className={`fixed top-4 left-4 right-4 md:left-8 md:right-8 mx-auto max-w-5xl z-50 transition-all duration-500 ease-out h-16 rounded-full border shadow-[0_12px_40px_rgba(15,23,42,0.06)] ${
-        scrolled
-          ? "bg-white/75 backdrop-blur-xl border-white/80 shadow-[0_20px_40px_rgba(15,23,42,0.08)]"
-          : "bg-white/45 backdrop-blur-lg border-white/50"
-      }`}
-    >
-      <div className="w-full h-full flex items-center justify-between px-4 md:px-6">
+    <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
+      {/* Floating Capsule Bar */}
+      <div
+        className={`mx-4 md:mx-8 my-4 max-w-5xl lg:mx-auto h-16 rounded-full border transition-all duration-500 ease-out pointer-events-auto flex items-center justify-between px-4 md:px-6 shadow-[0_12px_40px_rgba(15,23,42,0.06)] ${
+          scrolled
+            ? "bg-white/75 backdrop-blur-xl border-white/80 shadow-[0_20px_40px_rgba(15,23,42,0.08)]"
+            : "bg-white/45 backdrop-blur-lg border-white/50"
+        }`}
+      >
         {/* Logo */}
         <Link
           href="/"
@@ -115,7 +116,7 @@ export function Header() {
           {/* Mobile Hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-muted-light/60 hover:bg-muted-light transition-colors"
+            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-muted-light/60 hover:bg-muted-light transition-colors pointer-events-auto"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -130,7 +131,7 @@ export function Header() {
 
       {/* Mobile Navigation */}
       <div
-        className={`lg:hidden fixed inset-x-4 top-[84px] bottom-4 bg-white/95 backdrop-blur-md rounded-2xl border border-border/80 shadow-2xl z-50 transition-all duration-500 overflow-y-auto ${
+        className={`lg:hidden fixed inset-x-4 top-[84px] bottom-4 bg-white/95 backdrop-blur-md rounded-2xl border border-border/80 shadow-2xl z-50 transition-all duration-500 overflow-y-auto pointer-events-auto ${
           mobileOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-4 invisible pointer-events-none"
         }`}
       >
