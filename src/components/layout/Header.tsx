@@ -10,6 +10,7 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [mobileDropdown, setMobileDropdown] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -138,26 +139,45 @@ export function Header() {
         <nav className="p-6 space-y-2" aria-label="Mobile navigation">
           {navigation.map((item) => (
             <div key={item.label} className="border-b border-border/40 pb-2 last:border-0 last:pb-0">
-              <Link
-                href={item.href}
-                onClick={() => !item.children && setMobileOpen(false)}
-                className="flex items-center justify-between px-3 py-3 text-sm font-bold text-foreground hover:bg-muted-light rounded-full transition-colors"
-              >
-                {item.label}
-                {item.children && (
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {item.children ? (
+                <button
+                  onClick={() => setMobileDropdown(mobileDropdown === item.label ? null : item.label)}
+                  className="w-full flex items-center justify-between px-3 py-3 text-sm font-bold text-foreground hover:bg-muted-light rounded-full transition-colors cursor-pointer text-left"
+                >
+                  <span>{item.label}</span>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    className={`transition-transform duration-300 ${mobileDropdown === item.label ? "rotate-90" : ""}`}
+                  >
                     <path d="M6 4l4 4-4 4" />
                   </svg>
-                )}
-              </Link>
-              {item.children && (
-                <div className="pl-3 mt-1 space-y-1">
+                </button>
+              ) : (
+                <Link
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-between px-3 py-3 text-sm font-bold text-foreground hover:bg-muted-light rounded-full transition-colors"
+                >
+                  {item.label}
+                </Link>
+              )}
+              {item.children && mobileDropdown === item.label && (
+                <div className="pl-3 mt-1 space-y-1 animate-slide-down">
                   {item.children.map((child) => (
                     <Link
                       key={child.label}
                       href={child.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="block px-3 py-2 text-xs font-semibold text-muted hover:text-foreground hover:bg-muted-light/60 rounded-lg transition-colors"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        setMobileDropdown(null);
+                      }}
+                      className="block px-3 py-2.5 text-xs font-semibold text-muted hover:text-foreground hover:bg-muted-light/60 rounded-lg transition-colors"
                     >
                       {child.label}
                     </Link>
