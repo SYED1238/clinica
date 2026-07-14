@@ -29,32 +29,31 @@ export function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed z-50 transition-all duration-500 ease-out ${
         scrolled
-          ? "bg-white/80 backdrop-blur-md border-b border-border/50 shadow-sm"
-          : "bg-transparent"
+          ? "top-4 left-4 right-4 md:left-8 md:right-8 mx-auto max-w-7xl bg-white/70 backdrop-blur-xl border border-white/25 shadow-[0_20px_40px_rgba(15,23,42,0.08)] rounded-2xl h-16 px-4 md:px-8"
+          : "top-0 left-0 right-0 bg-transparent h-20 px-4 md:px-8 border-b border-transparent"
       }`}
-      style={{ height: "var(--header-height)" }}
     >
-      <div className="container-custom h-full flex items-center justify-between">
+      <div className="w-full h-full flex items-center justify-between">
         {/* Logo */}
         <Link
           href="/"
           className="flex items-center gap-2.5 group"
           aria-label={`${CLINIC_NAME} - Home`}
         >
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <path d="M12 4v16M4 12h16" />
             </svg>
           </div>
-          <span className="font-heading text-xl font-bold text-foreground">
-            {CLINIC_NAME}
+          <span className="font-heading text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+            {CLINIC_NAME}<span className="text-primary font-serif">.</span>
           </span>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-1.5" aria-label="Main navigation">
           {navigation.map((item) => (
             <div
               key={item.label}
@@ -64,27 +63,28 @@ export function Header() {
             >
               <Link
                 href={item.href}
-                className="px-3.5 py-2 text-sm font-medium text-muted hover:text-foreground transition-colors rounded-lg hover:bg-muted-light/60 inline-flex items-center gap-1"
+                className="relative px-4 py-2 text-xs font-bold text-muted hover:text-foreground transition-all rounded-xl hover:bg-muted-light/80 inline-flex items-center gap-1.5"
               >
                 {item.label}
                 {item.children && (
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="mt-0.5">
+                  <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-0.5 opacity-60 group-hover:rotate-180 transition-transform duration-300">
                     <path d="M3 5l3 3 3-3" />
                   </svg>
                 )}
               </Link>
 
-              {/* Dropdown */}
+              {/* Dropdown with Modern Card Styling */}
               {item.children && openDropdown === item.label && (
-                <div className="absolute top-full left-0 pt-2 animate-slide-down">
-                  <div className="bg-white rounded-xl border border-border shadow-lg p-2 min-w-[220px]">
+                <div className="absolute top-full left-0 pt-3 animate-slide-down">
+                  <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-border/80 shadow-[0_16px_36px_rgba(0,0,0,0.08)] p-2.5 min-w-[240px] space-y-1">
                     {item.children.map((child) => (
                       <Link
                         key={child.label}
                         href={child.href}
-                        className="block px-4 py-2.5 text-sm text-muted hover:text-foreground hover:bg-muted-light rounded-lg transition-colors"
+                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted hover:text-foreground hover:bg-muted-light rounded-xl transition-all"
                       >
-                        {child.label}
+                        <span>{child.label}</span>
+                        <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[10px]">➔</span>
                       </Link>
                     ))}
                   </div>
@@ -98,18 +98,16 @@ export function Header() {
         <div className="flex items-center gap-3">
           <a
             href={`tel:${CONTACT.emergency}`}
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emergency bg-emergency-light rounded-full hover:bg-emergency hover:text-white transition-all"
+            className="hidden md:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-emergency bg-emergency-light/60 hover:bg-emergency hover:text-white rounded-xl transition-all shadow-[0_4px_12px_rgba(239,68,68,0.12)] hover:scale-105 active:scale-95 duration-300"
             aria-label="Emergency call"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-            </svg>
+            <span className="w-2 h-2 rounded-full bg-emergency animate-pulse" />
             Emergency
           </a>
           <Button
             href="/appointment"
             size="sm"
-            className="hidden sm:inline-flex"
+            className="hidden sm:inline-flex rounded-xl font-bold text-xs px-5 py-2.5 shadow-md shadow-primary/10 hover:shadow-lg hover:shadow-primary/20 transition-all duration-300"
           >
             Book Appointment
           </Button>
@@ -117,7 +115,7 @@ export function Header() {
           {/* Mobile Hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg hover:bg-muted-light transition-colors"
+            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-muted-light/60 hover:bg-muted-light transition-colors"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -132,33 +130,33 @@ export function Header() {
 
       {/* Mobile Navigation */}
       <div
-        className={`lg:hidden fixed inset-x-0 top-[var(--header-height)] bottom-0 bg-white z-50 transition-all duration-300 overflow-y-auto ${
-          mobileOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+        className={`lg:hidden fixed inset-x-4 top-[84px] bottom-4 bg-white/95 backdrop-blur-md rounded-2xl border border-border/80 shadow-2xl z-50 transition-all duration-500 overflow-y-auto ${
+          mobileOpen ? "opacity-100 translate-y-0 visible" : "opacity-0 -translate-y-4 invisible pointer-events-none"
         }`}
       >
-        <nav className="container-custom py-6 space-y-1" aria-label="Mobile navigation">
+        <nav className="p-6 space-y-2" aria-label="Mobile navigation">
           {navigation.map((item) => (
-            <div key={item.label}>
+            <div key={item.label} className="border-b border-border/40 pb-2 last:border-0 last:pb-0">
               <Link
                 href={item.href}
                 onClick={() => !item.children && setMobileOpen(false)}
-                className="flex items-center justify-between px-4 py-3.5 text-base font-medium text-foreground hover:bg-muted-light rounded-xl transition-colors"
+                className="flex items-center justify-between px-3 py-3 text-sm font-bold text-foreground hover:bg-muted-light rounded-xl transition-colors"
               >
                 {item.label}
                 {item.children && (
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                     <path d="M6 4l4 4-4 4" />
                   </svg>
                 )}
               </Link>
               {item.children && (
-                <div className="pl-4 space-y-0.5">
+                <div className="pl-3 mt-1 space-y-1">
                   {item.children.map((child) => (
                     <Link
                       key={child.label}
                       href={child.href}
                       onClick={() => setMobileOpen(false)}
-                      className="block px-4 py-2.5 text-sm text-muted hover:text-foreground hover:bg-muted-light rounded-lg transition-colors"
+                      className="block px-3 py-2 text-xs font-semibold text-muted hover:text-foreground hover:bg-muted-light/60 rounded-lg transition-colors"
                     >
                       {child.label}
                     </Link>
@@ -167,14 +165,14 @@ export function Header() {
               )}
             </div>
           ))}
-          <div className="pt-4 px-4 space-y-3">
-            <Button href="/appointment" size="lg" className="w-full">
+          <div className="pt-6 space-y-3">
+            <Button href="/appointment" size="lg" className="w-full rounded-xl">
               Book Appointment
             </Button>
             <Button
               variant="emergency"
               size="lg"
-              className="w-full"
+              className="w-full rounded-xl"
               href={`tel:${CONTACT.emergency}`}
             >
               🚨 Emergency Call
