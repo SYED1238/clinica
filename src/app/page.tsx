@@ -4,7 +4,6 @@ import { AboutPreview } from "@/components/home/AboutPreview";
 import { FeaturedServices } from "@/components/home/FeaturedServices";
 import { DoctorsPreview } from "@/components/home/DoctorsPreview";
 import { PatientJourney } from "@/components/home/PatientJourney";
-import { Testimonials } from "@/components/home/Testimonials";
 import { HealthPackages } from "@/components/home/HealthPackages";
 import { InsurancePartners } from "@/components/home/InsurancePartners";
 import { Technology } from "@/components/home/Technology";
@@ -23,7 +22,6 @@ export default function HomePage() {
       <DigitalPortals />
       <DoctorsPreview />
       <PatientJourney />
-      <Testimonials />
       <HealthPackages />
       <InsurancePartners />
       <Technology />
