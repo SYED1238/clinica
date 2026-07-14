@@ -10,7 +10,6 @@ import { Technology } from "@/components/home/Technology";
 import { DigitalPortals } from "@/components/home/DigitalPortals";
 import { EmergencyBanner } from "@/components/home/EmergencyBanner";
 import { HealthArticles } from "@/components/home/HealthArticles";
-import { FAQ } from "@/components/home/FAQ";
 
 export default function HomePage() {
   return (
@@ -27,7 +26,6 @@ export default function HomePage() {
       <Technology />
       <EmergencyBanner />
       <HealthArticles />
-      <FAQ />
     </>
   );
 }
