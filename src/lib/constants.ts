@@ -4,9 +4,9 @@ export const CLINIC_DESCRIPTION =
   "A premier multi-specialty healthcare center delivering world-class medical care with compassion, precision, and trust.";
 
 export const CONTACT = {
-  phone: "+91-98765-43210",
-  emergency: "+91-98765-43211",
-  whatsapp: "+919876543210",
+  phone: "+91 12345 67890",
+  emergency: "+91 12345 67899",
+  whatsapp: "+911234567890",
   email: "care@clinica.health",
   address: "123 Healthcare Avenue, Banjara Hills, Hyderabad, Telangana 500034",
   mapUrl:

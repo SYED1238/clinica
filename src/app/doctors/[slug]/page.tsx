@@ -181,8 +181,8 @@ export default async function DoctorDetailPage({ params }: PageProps) {
                   <p className="text-xs text-muted leading-relaxed mb-3">
                     If this is an acute emergency, please contact the 24/7 emergency unit directly.
                   </p>
-                  <a href="tel:+919876543211" className="text-xs font-bold text-emergency hover:underline">
-                    🚨 Emergency: +91-98765-43211
+                  <a href="tel:+911234567899" className="text-xs font-bold text-emergency hover:underline">
+                    🚨 Emergency: +91 12345 67899
                   </a>
                 </div>
               </ScrollReveal>
