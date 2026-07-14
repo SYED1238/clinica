@@ -21,7 +21,7 @@
   --success-light: #ecfdf5;
   --border: #e2e8f0;
 
-  --header-height: 72px;
+  --header-height: 88px;
   --section-padding: clamp(3rem, 6vw, 6rem);
   --container-max: 1200px;
   --radius: 12px;
@@ -33,6 +33,12 @@
   --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.05);
   --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 80px;
+  }
 }
 
 /* ─── Tailwind Theme ─── */
